@@ -1,0 +1,29 @@
+-- One-time PostgreSQL provisioning template for the Scanasaurus backend.
+--
+-- Setup:
+--   1. Copy this file to provision.sql
+--   2. Replace CHOOSE_A_STRONG_PASSWORD with a strong password, and put the SAME
+--      password in DATABASE_URL inside .env
+--   3. Run as the postgres superuser (you'll be prompted for its password):
+--        psql -U postgres -h localhost -v ON_ERROR_STOP=1 -f provision.sql
+--      (Windows: & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -h localhost -v ON_ERROR_STOP=1 -f provision.sql)
+--
+-- Idempotent: safe to run more than once. provision.sql is gitignored because it
+-- contains a credential; this .example template is committed.
+
+-- 1) Least-privilege application role (NOT a superuser).
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'scanasaurus_app') THEN
+    CREATE ROLE scanasaurus_app LOGIN PASSWORD 'CHOOSE_A_STRONG_PASSWORD';
+  END IF;
+END$$;
+
+-- 2) Application database, owned by that role (created only if absent).
+SELECT 'CREATE DATABASE scanasaurus OWNER scanasaurus_app'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'scanasaurus')\gexec
+
+-- 3) Lock down the public schema to just the app role.
+\connect scanasaurus
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO scanasaurus_app;

@@ -10,6 +10,16 @@ files/
   frontend/       ← the static site, served by the backend at /
 ```
 
+## Documentation
+
+- **[SETUP.md](SETUP.md)** — full setup & operations runbook for whoever stands up the
+  server (prerequisites → provisioning → config → run → production hardening →
+  backups → troubleshooting). **Start here to deploy.**
+- **[API.md](API.md)** — HTTP API reference (auth model, CSRF, every endpoint).
+- This file — high-level overview and the security summary below.
+
+The sections below are a condensed quick-start; SETUP.md is the authoritative guide.
+
 ## What's secured
 
 | Area              | Measure                                                                   |
